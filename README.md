@@ -8,6 +8,10 @@ without the animations. Works with either:
 - **Elecrow 5" HDMI touchscreen** — tap to switch pages, or
 - **Pimoroni HyperPixel 4.0** (rectangular, non-touch) + **Button SHIM** for input.
 
+**No Pi?** [`web/`](web/README.md) is a standalone web version of the same
+dashboard, for an Android photo frame or any browser. It needs no server and
+no build step.
+
 ![Overview](docs/screenshots/overview.png)
 
 | Rain on the way | Evening |

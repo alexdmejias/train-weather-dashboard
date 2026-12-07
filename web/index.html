@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0d14">
+<title>Train &amp; Weather</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; touch-action: manipulation;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; cursor: none; }
+  canvas { position: absolute; display: block; }
+  #curtain { position: fixed; inset: 0; background: #000; display: none; z-index: 2; }
+</style>
+</head>
+<body>
+<canvas id="base"></canvas>
+<canvas id="fx"></canvas>
+<div id="curtain"></div>
+<!-- your settings (optional) -->
+<script src="config.js"></script>
+<!-- the app: plain scripts, no build step, so it also runs from file:// -->
+<script src="js/data-fonts.js"></script>
+<script src="js/data-subway.js"></script>
+<script src="js/core.js"></script>
+<script src="js/defaults.js"></script>
+<script src="js/gtfsrt.js"></script>
+<script src="js/sources.js"></script>
+<script src="js/mock.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/scenery.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
