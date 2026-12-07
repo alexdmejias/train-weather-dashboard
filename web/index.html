@@ -6,6 +6,17 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0a0d14">
 <title>Train &amp; Weather</title>
+<link rel="icon" href="icons/icon-192.png">
+<script>
+  // "Add to Home screen" reads the manifest: it opens full screen, with no browser bar.
+  // Only over http(s): browsers refuse to load a manifest from file://.
+  if (/^https?:/.test(location.protocol)) {
+    var m = document.createElement('link');
+    m.rel = 'manifest';
+    m.href = 'manifest.webmanifest';
+    document.head.appendChild(m);
+  }
+</script>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #000; touch-action: manipulation;
     -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; cursor: none; }

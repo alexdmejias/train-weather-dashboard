@@ -47,10 +47,15 @@ The frame needs a modern browser. On the Modern10 Charm the built-in WebView
 
 Then either:
 
-- **Host it** on any static host (GitHub Pages, Cloudflare Pages, Netlify…)
-  and open the URL in Firefox. A new version is picked up at the nightly reload
-  (`display.reload_at`, 03:30).
-- **Copy it to the frame**, so it runs with no host at all:
+- **Host it** (recommended). `.github/workflows/pages.yml` publishes `web/`
+  to GitHub Pages whenever the default branch changes it. Turn that on once:
+  Settings → Pages → Source: **GitHub Actions**. Open the URL in Firefox,
+  then use menu → **Add to Home screen**. The shortcut opens full screen with
+  no browser bar (from `manifest.webmanifest`). Keeping the screen awake also
+  needs https. The frame picks up new versions at the nightly reload
+  (`display.reload_at`, 03:30). Any other static host works too.
+- **Copy it to the frame**, so it runs with no host at all. You won't get the
+  full-screen shortcut or the screen wake lock this way:
 
   ```bash
   adb connect <frame-ip>:5555
