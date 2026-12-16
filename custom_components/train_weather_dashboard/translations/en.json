@@ -1,0 +1,185 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a Train & Weather frame",
+        "description": "After this, open the address shown in the frame's **Dashboard address** sensor in Firefox on the frame.",
+        "data": {
+          "name": "Name",
+          "adb_host": "Frame IP address (for ADB)",
+          "adb_port": "ADB port",
+          "dashboard_url": "Dashboard page URL (optional)"
+        },
+        "data_description": {
+          "adb_host": "Optional. With it: backlight control, the brightness schedule and the kiosk watchdog. The frame must allow ADB over Wi-Fi.",
+          "dashboard_url": "Leave empty to have Home Assistant serve the dashboard (recommended). Set it to use a copy hosted elsewhere, e.g. GitHub Pages — then Home Assistant must be reachable over https."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Couldn't connect to the frame over ADB. Check the IP address, and that ADB over Wi-Fi is on.",
+      "invalid_url": "Must start with http:// or https://"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Frame options",
+        "data": {
+          "adb_host": "Frame IP address (for ADB)",
+          "adb_port": "ADB port",
+          "dashboard_url": "Dashboard page URL",
+          "browser_package": "Browser app (package name)",
+          "launch_command": "Launch command"
+        },
+        "data_description": {
+          "adb_host": "Empty: no ADB (no backlight, schedule brightness or watchdog).",
+          "dashboard_url": "Empty: served by Home Assistant.",
+          "browser_package": "The watchdog treats this app being in front as the dashboard showing.",
+          "launch_command": "Shell command that opens the dashboard; {url} is replaced by its address. Empty: Firefox's web-app intent for https addresses, a normal tab for http."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Couldn't connect to the frame over ADB.",
+      "invalid_url": "Must start with http:// or https://"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "connected": {
+        "name": "Dashboard connected"
+      },
+      "fullscreen": {
+        "name": "Full screen"
+      }
+    },
+    "button": {
+      "next_page": {
+        "name": "Next screen"
+      },
+      "refresh": {
+        "name": "Refresh data"
+      },
+      "reload": {
+        "name": "Reload page"
+      },
+      "relaunch": {
+        "name": "Open dashboard on frame"
+      },
+      "harden": {
+        "name": "Apply kiosk settings"
+      }
+    },
+    "light": {
+      "backlight": {
+        "name": "Backlight"
+      }
+    },
+    "number": {
+      "page_seconds": {
+        "name": "Seconds per screen"
+      },
+      "walk_minutes": {
+        "name": "Walk to station"
+      },
+      "max_rows": {
+        "name": "Trains per direction"
+      },
+      "night_overlay": {
+        "name": "Night darkening"
+      },
+      "day_brightness": {
+        "name": "Day brightness"
+      },
+      "night_brightness": {
+        "name": "Night brightness"
+      }
+    },
+    "select": {
+      "style": {
+        "name": "Style",
+        "state": {
+          "classic": "Classic",
+          "hearth": "Hearth",
+          "almanac": "Almanac",
+          "window": "Window"
+        }
+      },
+      "season": {
+        "name": "Season",
+        "state": {
+          "auto": "Automatic",
+          "autumn": "Autumn",
+          "winter": "Winter",
+          "spring": "Spring",
+          "summer": "Summer"
+        }
+      },
+      "clock": {
+        "name": "Clock",
+        "state": {
+          "12h": "12-hour",
+          "24h": "24-hour"
+        }
+      },
+      "effects": {
+        "name": "Effects",
+        "state": {
+          "on": "On",
+          "subtle": "Subtle",
+          "off": "Off"
+        }
+      },
+      "units": {
+        "name": "Temperature units",
+        "state": {
+          "fahrenheit": "Fahrenheit",
+          "celsius": "Celsius"
+        }
+      },
+      "too_soon": {
+        "name": "Trains you'd miss",
+        "state": {
+          "small": "Show the last one, faded",
+          "hide": "Hide"
+        }
+      }
+    },
+    "sensor": {
+      "dashboard_url": {
+        "name": "Dashboard address"
+      },
+      "foreground_app": {
+        "name": "App in front"
+      }
+    },
+    "switch": {
+      "dim_schedule": {
+        "name": "Dimming schedule"
+      },
+      "holidays": {
+        "name": "Holiday effects"
+      },
+      "kiosk_watchdog": {
+        "name": "Kiosk watchdog"
+      }
+    },
+    "text": {
+      "stations": {
+        "name": "Stations"
+      },
+      "zip": {
+        "name": "Zip code"
+      }
+    },
+    "time": {
+      "dim_start": {
+        "name": "Dim from"
+      },
+      "dim_end": {
+        "name": "Dim until"
+      }
+    }
+  }
+}

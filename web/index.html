@@ -22,11 +22,13 @@
     -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; cursor: none; }
   canvas { position: absolute; display: block; }
   #curtain { position: fixed; inset: 0; background: #000; display: none; z-index: 2; }
+  #dim { position: fixed; inset: 0; background: #000; display: none; opacity: 0; z-index: 1; pointer-events: none; }
 </style>
 </head>
 <body>
 <canvas id="base"></canvas>
 <canvas id="fx"></canvas>
+<div id="dim"></div>
 <div id="curtain"></div>
 <!-- your settings (optional) -->
 <script src="config.js"></script>
@@ -44,6 +46,7 @@
 <script src="js/scenery.js"></script>
 <script src="js/layout.js"></script>
 <script src="js/effects.js"></script>
+<script src="js/remote.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

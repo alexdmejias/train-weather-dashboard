@@ -2,7 +2,7 @@
   "name": "Train & Weather",
   "short_name": "Trains",
   "description": "NYC Subway departures and the weather, for a photo frame.",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",
   "orientation": "landscape",

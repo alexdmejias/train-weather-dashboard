@@ -72,6 +72,19 @@ Then either:
 The first tap asks for full screen, and the app keeps the screen awake where
 the browser allows it.
 
+## Control it from Home Assistant
+
+The [Home Assistant integration](../custom_components/train_weather_dashboard/README.md)
+serves this page and controls it:
+
+- the look and the other settings;
+- night dimming;
+- page commands;
+- with ADB, the backlight on a schedule and a watchdog that keeps the
+  dashboard in front and full screen.
+
+The page talks to it through `?remote=…` in its address (see `js/remote.js`).
+
 ## Develop
 
 ```bash

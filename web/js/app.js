@@ -10,10 +10,14 @@
   const TWD = G.TWD;
   const T = TWD.theme, D = TWD.draw, L = TWD.layout, FX = TWD.effects, S = TWD.sources, time = TWD.time;
   const config = TWD.config;
+  const R = TWD.remote;
 
   const BUILD = { label: 'Web dashboard', loaded: Date.now() };
   const q = new URLSearchParams(G.location.search);
-  const cfg = config.load(G.DASHBOARD_CONFIG, G.location.search);
+  // remote control (Home Assistant): start with the settings it sent last time
+  const remoteUrl = R.resolve(G.location.search, G.DASHBOARD_REMOTE, G.localStorage);
+  const remoteLoaded = remoteUrl ? R.readCache(G.localStorage) : {};
+  const cfg = config.load(G.DASHBOARD_CONFIG, G.location.search, remoteLoaded);
   const scenario = q.get('scenario') || (q.has('mock') ? 'normal' : null);
   time.setZone(cfg.display.timezone);
 
@@ -124,6 +128,7 @@
   const base = G.document.getElementById('base');
   const fx = G.document.getElementById('fx');
   const curtain = G.document.getElementById('curtain');
+  const dimmer = G.document.getElementById('dim');
   let bctx = base.getContext('2d'), fctx = fx.getContext('2d');
 
   function layout() {
@@ -188,7 +193,9 @@
     else if (setting === 'page_seconds') state.pageSeconds = value;
     else state[setting] = value;
     FX.preview('', 0);
-    config.saveSetting(setting === 'effects' ? 'effects' : 'display', setting === 'effects' ? 'mode' : setting, value);
+    const [section, key] = setting === 'effects' ? ['effects', 'mode'] : ['display', setting];
+    config.saveSetting(section, key, value);
+    if (remote) remote.change(section, key, value);
     state.version++;
   }
 
@@ -239,11 +246,15 @@
     return [(ev.clientX - r.left) / r.width * T.W, (ev.clientY - r.top) / r.height * T.H];
   }
 
-  function onTap(ev) {
-    ev.preventDefault();
+  // any tap anywhere (also outside the canvas) asks for full screen again
+  function onAnyTap() {
     if (disp.fullscreen_on_tap && !G.document.fullscreenElement && G.document.documentElement.requestFullscreen) {
       G.document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
     }
+  }
+
+  function onTap(ev) {
+    ev.preventDefault();
     wakeLock();
     if (state.asleep) { setAsleep(false); return; }
     const [x, y] = toCanvas(ev);
@@ -360,16 +371,93 @@
     }
   }
 
-  // reload once a day (picks up a new version, and frees memory on a small frame)
+  // reload once a day (picks up a new version, and frees memory on a small frame) —
+  // but not while in tap-to-full-screen mode: a reload ends full screen, and only a
+  // tap can bring it back. (An installed web app stays full screen across reloads.)
   function scheduleReload() {
     if (!disp.reload_at) return;
     const [h, m] = String(disp.reload_at).split(':').map(Number);
     setInterval(() => {
       const p = time.parts(TWD.now());
       const up = (Date.now() - BUILD.loaded) / 3600000;
-      if (p.hour === h && p.minute === (m || 0) && up > 1) G.location.reload();
+      if (p.hour === h && p.minute === (m || 0) && up > 1 && !G.document.fullscreenElement) G.location.reload();
     }, 30000);
   }
+
+  // ── remote control ─────────────────────────────────────────────────────
+  // full screen either way: the Fullscreen API (after a tap), an installed web app,
+  // or a browser with no bars at all
+  function isFullscreen() {
+    if (G.document.fullscreenElement) return true;
+    try { if (G.matchMedia('(display-mode: fullscreen)').matches) return true; } catch (e) { /* old browser */ }
+    const s = G.screen || {};
+    return s.width > 0 && G.innerWidth >= s.width - 2 && G.innerHeight >= s.height - 2;
+  }
+
+  // where a tap (e.g. `adb shell input tap x y`) brings full screen back without
+  // doing anything else: a canvas corner, in screen pixels. Firefox only.
+  function tapPoint() {
+    const ox = G.mozInnerScreenX, oy = G.mozInnerScreenY;
+    if (typeof ox !== 'number' || typeof oy !== 'number') return null;
+    const r = base.getBoundingClientRect(), dpr = G.devicePixelRatio || 1;
+    return [Math.round((ox + r.left + 12) * dpr), Math.round((oy + r.top + 12) * dpr)];
+  }
+
+  function remoteStatus() {
+    return {
+      page: L.pages(state)[state.page] || 'overview',
+      fullscreen: isFullscreen(),
+      tap: tapPoint(),
+      visible: !G.document.hidden,
+      asleep: state.asleep,
+      errors: Object.keys(state.errors),
+      loaded: BUILD.loaded,
+      size: [G.innerWidth, G.innerHeight, G.devicePixelRatio || 1],
+      config: {        // what's showing now, so the remote can display it
+        display: { style: state.style, season: state.season, clock: state.clock24 ? '24h' : '12h',
+          page_seconds: state.pageSeconds, units: disp.units },
+        subway: { walk_minutes: state.walkMinutes, max_rows: state.maxRows, too_soon: state.tooSoon,
+          stations: sub.stations },
+        weather: { zip: cfg.weather.zip },
+        effects: { mode: state.effects, holidays: state.holidays },
+      },
+    };
+  }
+
+  let remoteSettings = remoteLoaded;
+  function applyRemote(settings) {
+    R.writeCache(G.localStorage, settings);
+    if (R.needsReload(remoteSettings, settings)) { G.location.reload(); return; }
+    remoteSettings = settings;
+    const { live } = R.split(settings);
+    const d = live.display || {}, e = live.effects || {}, s = live.subway || {};
+    if ('style' in d) state.style = d.style;
+    if ('season' in d) state.season = d.season;
+    if ('clock' in d) state.clock24 = d.clock === '24h';
+    if ('page_seconds' in d) state.pageSeconds = Number(d.page_seconds) || 0;
+    if ('mode' in e && ['on', 'subtle', 'off'].includes(e.mode)) state.effects = e.mode;
+    if ('holidays' in e) state.holidays = !!e.holidays;
+    if ('walk_minutes' in s) state.walkMinutes = s.walk_minutes;
+    if ('max_rows' in s) state.maxRows = Math.max(1, Number(s.max_rows) || 1);
+    if ('too_soon' in s) state.tooSoon = s.too_soon;
+    state.version++;
+  }
+
+  function remoteCommand(action) {
+    if (action === 'reload') G.location.reload();
+    else act(action, LABELS[action]);
+  }
+
+  const remote = remoteUrl ? R.client({
+    url: remoteUrl,
+    storage: G.localStorage,
+    fetch: (...a) => G.fetch(...a),
+    status: remoteStatus,
+    apply: applyRemote,
+    overlay: level => { dimmer.style.opacity = String(level); dimmer.style.display = level > 0 ? 'block' : 'none'; },
+    command: remoteCommand,
+  }) : null;
+  TWD.remoteClient = remote;    // handy from the console
 
   async function start() {
     await T.loadFonts();
@@ -378,6 +466,7 @@
     base.addEventListener('pointerdown', onTap);
     fx.style.pointerEvents = 'none';
     curtain.addEventListener('pointerdown', onTap);
+    G.document.addEventListener('pointerdown', onAnyTap, true);
     G.addEventListener('keydown', onKey);
     G.document.addEventListener('visibilitychange', () => { if (!G.document.hidden) { lock = null; wakeLock(); } });
     if (q.get('page')) state.page = Math.max(0, ['overview', 'forecast', 'alerts'].indexOf(q.get('page')));
@@ -388,6 +477,7 @@
     refreshAll();
     wakeLock();
     scheduleReload();
+    if (remote) remote.start();
     tick();
     setInterval(tick, 250);
     G.document.documentElement.dataset.ready = '1';
