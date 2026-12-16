@@ -1,0 +1,14 @@
+{
+  "domain": "train_weather_dashboard",
+  "name": "Train & Weather dashboard",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["http"],
+  "documentation": "https://github.com/alexdmejias/train-weather-dashboard/blob/claude/scaffold-dashboard/custom_components/train_weather_dashboard/README.md",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/alexdmejias/train-weather-dashboard/issues",
+  "loggers": ["adb_shell"],
+  "requirements": ["adb-shell[async]==0.4.4"],
+  "version": "0.1.0"
+}

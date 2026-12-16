@@ -44,6 +44,19 @@ jobs:
           node-version: 22
       - run: node --test web/tests/*.test.js
 
+  home-assistant:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: The integration serves an up-to-date copy of web/
+        run: python tools/sync_ha_web.py --check
+      - run: pip install pytest-homeassistant-custom-component==0.13.316 'adb-shell[async]==0.4.4'
+      - run: python -m pytest -c tests_ha/pytest.ini tests_ha -q
+
   promote:
     needs: [test, web]
     if: >-

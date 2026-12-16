@@ -1,5 +1,6 @@
 // Settings: built-in defaults, overridden by web/config.js (window.DASHBOARD_CONFIG),
 // then by choices made on the on-screen settings page (saved in localStorage),
+// then by a remote such as Home Assistant (js/remote.js, last copy kept),
 // then by URL parameters (?mock, ?scenario=rain, ?style=hearth, …).
 (function (G) {
   'use strict';
@@ -143,10 +144,11 @@
     return out;
   }
 
-  function load(user, search) {
+  function load(user, search, remote) {
     const cfg = clone(DEFAULTS);
     merge(cfg, user || {}, 'config.js');
     merge(cfg, readSettings(), 'saved settings');
+    merge(cfg, remote || {}, 'remote');
     merge(cfg, fromUrl(search), 'URL');
     return cfg;
   }
